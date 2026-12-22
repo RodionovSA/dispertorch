@@ -1,8 +1,7 @@
 import json
 from importlib.resources import files
 
-from ..base import Composite
-from ..utils import MODEL_REGISTRY
+from ..spec import from_spec
 
 _DB = json.loads(files("dispertorch.data").joinpath("materials.json").read_text())
 
@@ -41,13 +40,4 @@ def material(name, source=None):
     if source is None:
         source = next(iter(entry))      # default: first listed
     spec = entry[source]
-    return _build(spec)
-
-
-def _build(spec):
-    if spec["model"] == "Composite":
-        return Composite([_build(t) for t in spec["terms"]])
-    cls = MODEL_REGISTRY[spec["model"]]
-    kwargs = {k: v for k, v in spec.items()
-              if k not in ("model", "source", "range_um")}
-    return cls(**kwargs)
+    return from_spec(spec)

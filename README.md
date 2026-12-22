@@ -66,11 +66,14 @@ eps    = au.permittivity(wl)              # complex64; eps.imag >= 0
 | `Drude(omega_p, gamma)` | ωp [eV], γ [eV] | −ωp² / (E² + iγE) |
 | `Lorentz(A, omega_0, gamma)` | A [eV²], ω₀ [eV], γ [eV] | A / (ω₀² − E² − iγE) |
 | `TaucLorentz(A, omega_0, gamma, E_g)` | A [eV], ω₀ [eV], γ [eV], E_g [eV] | ε₁ + iε₂ (KK, ε₂=0 below E_g) |
+| `ForouhiBloomer(n_inf, f, omega_0, gamma, E_g)` | n_inf, f (dim-less), ω₀, γ, E_g [eV] | (n + ik)², k = f(E−E_g)²/((E−ω₀)²+γ²) above E_g, else 0 (HORIBA "New Amorphous") |
 | `Cauchy(A, B, C=0)` | A (dim-less), B [µm²], C [µm⁴] | (A + B/λ² + C/λ⁴)², lossless |
 | `Sellmeier(B, C)` | B (dim-less, len K), C [µm²] | 1 + Σ Bᵢλ²/(λ²−Cᵢ), lossless |
 
 Oscillator models return **only their own term** — compose with `ConstantEps(eps_inf)`
-for the high-frequency background.
+for the high-frequency background. `ForouhiBloomer` is the exception: its background is
+the index `n_inf`, so add no `ConstantEps`. It is not strictly Kramers-Kronig consistent,
+so don't extrapolate it beyond the fitted range.
 `Cauchy` and `Sellmeier` are lossless (k = 0); coefficients use standard µm units,
 wavelength input is still nm.
 
@@ -99,6 +102,29 @@ si3n4 = material("Si3N4", source="luke")  # Luke 2015 Sellmeier
 | `"cSi"` | Salzberg & Villa 1957 | `Sellmeier` (3-term) | **IR only** 1.36–11 µm; lossless |
 | `"TiO2"` | Devore 1951 | `ConstantEps + Sellmeier` | rutile ordinary ray, 0.43–1.53 µm |
 | `"aSi"` | Jellison & Modine 1996 | `ConstantEps + TaucLorentz` | representative fit; params are sample-dependent |
+
+## Saving and loading models
+
+`to_spec` turns a model into a plain dictionary (numbers, strings, lists), and
+`from_spec` builds it back. Use it to store a fitted model as JSON or YAML:
+
+```python
+import json
+from dispertorch import from_spec, to_spec
+
+spec = to_spec(stack.layers[0].model)       # e.g. right after fit(stack, ...)
+# {'model': 'CauchyUrbach', 'A': 2.1, 'B': 0.03, ...}
+
+with open("SiN.json", "w") as f:
+    json.dump(spec, f, indent=2)
+
+with open("SiN.json") as f:
+    SiN = from_spec(json.load(f))           # dtype=torch.float64 for double precision
+```
+
+Sums are stored as `{"model": "Composite", "terms": [...]}`, the same format as the
+bundled presets. Only values are stored: loaded coefficients are fixed (not
+`nn.Parameter`), and layer thickness is not part of the model.
 
 ## Planar multilayers
 

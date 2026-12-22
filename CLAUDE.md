@@ -42,6 +42,8 @@ uv run python main.py
 | `src/dispertorch/utils.py` | `register`, `register_model`, `MODEL_REGISTRY` |
 | `src/dispertorch/constant.py` | `ConstantIndex`, `ConstantEps` (non-dispersive terms) |
 | `src/dispertorch/oscillator.py` | `Drude`, `Lorentz`, `TaucLorentz` (eV-parameterised oscillators) |
+| `src/dispertorch/amorphous.py` | `ForouhiBloomer` (index-domain, eV-parameterised) |
+| `src/dispertorch/spec.py` | `from_spec`, `to_spec` (models as plain dicts for JSON/YAML) |
 | `src/dispertorch/transparent.py` | `Cauchy`, `Sellmeier` (real-index, µm coefficients) |
 
 ### Adding a new model
@@ -51,5 +53,7 @@ uv run python main.py
 3. In `__init__`, call `register(self, "param_name", value, dtype)` for each coefficient.
    Names must not shadow the base class's reserved accessors (`n`, `k`, `nk`, `index`,
    `permittivity`, `forward`) — `register` raises `ValueError` if they do.
+   If the constructor argument has a different name, add `arg="..."` (see `ConstantIndex`)
+   so `to_spec` works.
 4. Implement `permittivity(self, wl: Tensor) -> Tensor`.
 5. Export from `__init__.py`.

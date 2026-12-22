@@ -41,8 +41,8 @@ class ConstantIndex(DispersionModel):
 
     def __init__(self, n, k=0.0, dtype=torch.float32):
         super().__init__()
-        register(self, "nc", n, dtype)
-        register(self, "kc", k, dtype)
+        register(self, "nc", n, dtype, arg="n")
+        register(self, "kc", k, dtype, arg="k")
 
     def permittivity(self, wl: Tensor) -> Tensor:
         N = self.nc + 1j * self.kc

@@ -22,12 +22,15 @@ def register_model(name: str):
     return deco
 
 
-def register(module: nn.Module, name: str, value, dtype=torch.float32) -> None:
+def register(module: nn.Module, name: str, value, dtype=torch.float32, arg: str | None = None) -> None:
     """Register `value` on `module` under `name`.
 
     If `value` is an nn.Parameter it becomes an optimizable parameter;
     otherwise it is stored as a (non-gradient) buffer that still moves
     with .to() and is saved in state_dict().
+
+    `arg` is the constructor argument the value came from, if it is not called
+    `name`. It is recorded so that `to_spec` can save the model.
     """
     if hasattr(type(module), name):
         raise ValueError(
@@ -42,3 +45,5 @@ def register(module: nn.Module, name: str, value, dtype=torch.float32) -> None:
         setattr(module, name, value)
     else:
         module.register_buffer(name, torch.as_tensor(value, dtype=dtype))
+    # constructor argument -> coefficient name
+    module.__dict__.setdefault("_coefficients", {})[arg or name] = name
