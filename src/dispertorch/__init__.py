@@ -8,6 +8,7 @@ from .fit import FitResult, Measurement, fit
 from .oscillator import Drude, Lorentz, TaucLorentz
 from .spec import from_spec, to_spec
 from .stack import Layer, Stack, StackResult
+from .tabulated import Tabulated
 from .transparent import Cauchy, CauchyUrbach, Sellmeier
 from .utils import MODEL_REGISTRY, register, register_model
 
@@ -28,6 +29,8 @@ __all__ = [
     "Cauchy",
     "CauchyUrbach",
     "Sellmeier",
+    # tabulated data
+    "Tabulated",
     # planar multilayers
     "Layer",
     "Stack",

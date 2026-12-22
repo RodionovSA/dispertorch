@@ -9,7 +9,7 @@ import torch.nn as nn
 
 from dispertorch import (MODEL_REGISTRY, Cauchy, CauchyUrbach, Composite, ConstantEps, ConstantIndex,
                          DispersionModel, Drude, ForouhiBloomer, Lorentz, Measurement, Sellmeier,
-                         TaucLorentz, fit, from_spec, list_materials, material, to_spec)
+                         Tabulated, TaucLorentz, fit, from_spec, list_materials, material, to_spec)
 from dispertorch.data.materials import _DB
 
 WL = torch.linspace(400.0, 1200.0, 81)
@@ -24,6 +24,7 @@ MODELS = {
     "Cauchy": lambda **kw: Cauchy(1.5, 4e-3, 1e-5, **kw),
     "CauchyUrbach": lambda **kw: CauchyUrbach(2.1, 0.03, 1e-4, 0.05, 1.3, 2.5, **kw),
     "Sellmeier": lambda **kw: Sellmeier([0.6961663, 0.4079426], [0.00467914635, 0.013512063], **kw),
+    "Tabulated": lambda **kw: Tabulated([400.0, 633.1, 1200.0], [2.1, 1.9, 1.8], [0.1, 0.01, 0.0], **kw),
 }
 
 

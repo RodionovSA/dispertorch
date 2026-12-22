@@ -69,6 +69,7 @@ eps    = au.permittivity(wl)              # complex64; eps.imag >= 0
 | `ForouhiBloomer(n_inf, f, omega_0, gamma, E_g)` | n_inf, f (dim-less), ω₀, γ, E_g [eV] | (n + ik)², k = f(E−E_g)²/((E−ω₀)²+γ²) above E_g, else 0 (HORIBA "New Amorphous") |
 | `Cauchy(A, B, C=0)` | A (dim-less), B [µm²], C [µm⁴] | (A + B/λ² + C/λ⁴)², lossless |
 | `Sellmeier(B, C)` | B (dim-less, len K), C [µm²] | 1 + Σ Bᵢλ²/(λ²−Cᵢ), lossless |
+| `Tabulated(wl, n, k=None)` | wl [nm, increasing], n, k (dim-less, same length) | (n + ik)², n and k linearly interpolated in λ; raises outside the table |
 
 Oscillator models return **only their own term** — compose with `ConstantEps(eps_inf)`
 for the high-frequency background. `ForouhiBloomer` is the exception: its background is

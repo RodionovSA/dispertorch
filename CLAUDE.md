@@ -44,6 +44,7 @@ uv run python main.py
 | `src/dispertorch/oscillator.py` | `Drude`, `Lorentz`, `TaucLorentz` (eV-parameterised oscillators) |
 | `src/dispertorch/amorphous.py` | `ForouhiBloomer` (index-domain, eV-parameterised) |
 | `src/dispertorch/spec.py` | `from_spec`, `to_spec` (models as plain dicts for JSON/YAML) |
+| `src/dispertorch/tabulated.py` | `Tabulated` (n/k table in nm, linear interpolation, no extrapolation) |
 | `src/dispertorch/transparent.py` | `Cauchy`, `Sellmeier` (real-index, µm coefficients) |
 
 ### Adding a new model
